@@ -1,7 +1,7 @@
 # --- Backend Flask App ---
-# ³o¬O¤@­Ó¨Ï¥Î Flask ®Ø¬[«Ø¥ßªºÂ²³æ«áºİ¦øªA¾¹¡C
-# ¥¦ªº¥\¯à¬O±µ¦¬«eºİ¶Ç¨Óªº YouTube URL¡A¨Ã¨Ï¥Î yt-dlp ³B²z¥¦¡C
-# ª`·N¡G³o­ÓÀÉ®×»İ­n¦b¤ä´© Python ªº¦øªA¾¹Àô¹Ò¤¤°õ¦æ¡A¦Ó¤£¬O¦bÂsÄı¾¹¤¤¡C
+# é€™æ˜¯ä¸€å€‹ä½¿ç”¨ Flask æ¡†æ¶å»ºç«‹çš„ç°¡å–®å¾Œç«¯ä¼ºæœå™¨ã€‚
+# å®ƒçš„åŠŸèƒ½æ˜¯æ¥æ”¶å‰ç«¯å‚³ä¾†çš„ YouTube URLï¼Œä¸¦ä½¿ç”¨ yt-dlp è™•ç†å®ƒã€‚
+# æ³¨æ„ï¼šé€™å€‹æª”æ¡ˆéœ€è¦åœ¨æ”¯æ´ Python çš„ä¼ºæœå™¨ç’°å¢ƒä¸­åŸ·è¡Œï¼Œè€Œä¸æ˜¯åœ¨ç€è¦½å™¨ä¸­ã€‚
 
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
@@ -9,25 +9,30 @@ import yt_dlp
 import os
 import re
 
-# ªì©l¤Æ Flask À³¥Î
+# åˆå§‹åŒ– Flask æ‡‰ç”¨
 app = Flask(__name__)
-# ¤¹³\¨Ó¦Û¥ô¦ó¨Ó·½ªº¸ó°ì½Ğ¨D¡A³o¼Ë§Ú­Ìªº HTML «eºİ¤~¯à©I¥s¥¦
-CORS(app)
 
-# ©w¸q¤@­Ó API ¸ô¥Ñ (endpoint) /api/convert
+# --- ã€é‡è¦æ›´æ–°ã€‘ ---
+# ç‚ºäº†ä¿®æ­£ CORS éŒ¯èª¤ï¼Œæˆ‘å€‘éœ€è¦æ›´æ˜ç¢ºåœ°æŒ‡å®šå…è¨±å“ªäº›ç¶²ç«™ä¾†å­˜å–æˆ‘å€‘çš„ APIã€‚
+# é€™è£¡æˆ‘å€‘æ˜ç¢ºåœ°å‘Šè¨´ä¼ºæœå™¨ï¼Œåªå…è¨±ä¾†è‡ªä½ çš„ GitHub Pages ç¶²ç«™çš„è«‹æ±‚ã€‚
+CORS(app, resources={
+    r"/api/*": {"origins": "https://chou-bigtree.github.io"},
+    r"/download/*": {"origins": "https://chou-bigtree.github.io"}
+})
+
+# å®šç¾©ä¸€å€‹ API è·¯ç”± (endpoint) /api/convert
 @app.route('/api/convert', methods=['POST'])
 def convert_video():
-    # ±q«eºİ½Ğ¨D¤¤Àò¨ú JSON ¸ê®Æ
+    # å¾å‰ç«¯è«‹æ±‚ä¸­ç²å– JSON è³‡æ–™
     data = request.get_json()
     youtube_url = data.get('url')
 
     if not youtube_url:
-        return jsonify({'success': False, 'error': '¥¼´£¨Ñ YouTube ºô§}'}), 400
+        return jsonify({'success': False, 'error': 'æœªæä¾› YouTube ç¶²å€'}), 400
 
     try:
-        # ²M²zÂÂÀÉ®×¡AÁ×§K¦û¥ÎªÅ¶¡
-        # ¦b Vercel ³oÃşµL¦øªA¾¹Àô¹Ò¡A¨C¦¸½Ğ¨D³£¬O¿W¥ßªº¡A¦ı²M²z¬O­Ó¦n²ßºD
-        output_dir = "/tmp/outputs" # Vercel °ß¤@¥i¼g¤Jªº¥Ø¿ı¬O /tmp
+        # æ¸…ç†èˆŠæª”æ¡ˆï¼Œé¿å…ä½”ç”¨ç©ºé–“
+        output_dir = "/tmp/outputs" 
         if not os.path.exists(output_dir):
             os.makedirs(output_dir)
             
@@ -35,8 +40,7 @@ def convert_video():
             if f.endswith('.mp3'):
                 os.remove(os.path.join(output_dir, f))
 
-        # ³]©w yt-dlp ¿ï¶µ¡A»P Colab ¤¤ªº³]©w¬Û¦P
-        # ±N¿é¥XÀÉ®×«ü©w¨ì /tmp/outputs ¥Ø¿ı
+        # è¨­å®š yt-dlp é¸é …
         ydl_opts = {
             'format': 'bestaudio/best',
             'outtmpl': os.path.join(output_dir, '%(title)s.%(ext)s'),
@@ -48,32 +52,33 @@ def convert_video():
             'quiet': True,
         }
 
-        # ¶}©l¤U¸ü»PÂàÀÉ
+        # é–‹å§‹ä¸‹è¼‰èˆ‡è½‰æª”
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(youtube_url, download=True)
             title = info.get('title', 'audio')
-            # ²¾°£ÀÉ¦W¤¤¤£¦w¥şªº¦r¤¸
             safe_title = re.sub(r'[\\/*?:"<>|]', "", title)
             mp3_filename = f"{safe_title}.mp3"
             mp3_filepath = os.path.join(output_dir, mp3_filename)
 
-        # ÀË¬dÀÉ®×¬O§_¦s¦b
+        # æª¢æŸ¥æª”æ¡ˆæ˜¯å¦å­˜åœ¨
         if os.path.exists(mp3_filepath):
-            # ¦^¶Ç¦¨¥\ªº JSON¡A¥]§tÀÉ®×¦WºÙ
             return jsonify({'success': True, 'fileName': mp3_filename})
         else:
-            return jsonify({'success': False, 'error': 'ÂàÀÉ¥¢±Ñ¡A§ä¤£¨ìÀÉ®×'}), 500
+            # æœ‰æ™‚å€™ yt-dlp è¼¸å‡ºçš„æª”åæœƒè·Ÿé æœŸçš„ä¸ä¸€æ¨£ï¼Œæˆ‘å€‘å˜—è©¦å°‹æ‰¾å”¯ä¸€çš„ mp3 æª”
+            found_files = [f for f in os.listdir(output_dir) if f.endswith('.mp3')]
+            if len(found_files) == 1:
+                 return jsonify({'success': True, 'fileName': found_files[0]})
+            return jsonify({'success': False, 'error': 'è½‰æª”å¤±æ•—ï¼Œæ‰¾ä¸åˆ°æª”æ¡ˆ'}), 500
 
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
 
-# «Ø¥ß¤@­Ó¸ô¥Ñ¨Ó´£¨Ñ¤U¸ü¥\¯à
+# å»ºç«‹ä¸€å€‹è·¯ç”±ä¾†æä¾›ä¸‹è¼‰åŠŸèƒ½
 @app.route('/download/<filename>')
 def download_file(filename):
-    # send_from_directory ·|¦w¥ş¦a±q«ü©w¸ê®Æ§¨¶Ç°eÀÉ®×
     return send_from_directory("/tmp/outputs", filename, as_attachment=True)
 
-# Åı Flask À³¥Î¶}©l¹B¦æ (¦b¥»¾÷´ú¸Õ®É¨Ï¥Î)
+# è®“ Flask æ‡‰ç”¨é–‹å§‹é‹è¡Œ (åœ¨æœ¬æ©Ÿæ¸¬è©¦æ™‚ä½¿ç”¨)
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
 
