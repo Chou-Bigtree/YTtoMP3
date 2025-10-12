@@ -8,11 +8,11 @@
   ],
   "routes": [
     {
-      "src": "/.*",
+      "src": "/api/convert",
       "methods": ["OPTIONS"],
       "headers": {
         "Access-Control-Allow-Origin": "https://chou-bigtree.github.io",
-        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        "Access-Control-Allow-Methods": "POST",
         "Access-Control-Allow-Headers": "Content-Type"
       },
       "status": 204
