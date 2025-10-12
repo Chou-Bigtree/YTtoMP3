@@ -6,9 +6,9 @@ import re
 
 app = Flask(__name__)
 
-# --- 【最終更新】 ---
-# 我們使用一個更簡單、更通用的 CORS 設定，直接告訴廚房，
-# 只要是從你的 GitHub 網站來的電話，全部都歡迎！
+# --- 【最終同步版】 ---
+# 為了和 vercel.json 完美配合，我們也在此處保留一個明確的 CORS 設定
+# 這可以確保萬無一失
 CORS(app, origins=["https://chou-bigtree.github.io"])
 
 @app.route('/api/convert', methods=['POST'])
@@ -20,10 +20,10 @@ def convert_video():
         return jsonify({'success': False, 'error': '未提供 YouTube 網址'}), 400
 
     try:
-        output_dir = "/tmp/outputs"
+        output_dir = "/tmp/outputs" 
         if not os.path.exists(output_dir):
             os.makedirs(output_dir)
-
+            
         for f in os.listdir(output_dir):
             if f.endswith('.mp3'):
                 os.remove(os.path.join(output_dir, f))
@@ -45,7 +45,7 @@ def convert_video():
             safe_title = re.sub(r'[\\/*?:"<>|]', "", title)
             mp3_filename = f"{safe_title}.mp3"
             mp3_filepath = os.path.join(output_dir, mp3_filename)
-
+        
         if os.path.exists(mp3_filepath):
             return jsonify({'success': True, 'fileName': mp3_filename})
         else:
@@ -63,3 +63,4 @@ def download_file(filename):
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
+
