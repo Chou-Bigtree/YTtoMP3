@@ -7,8 +7,7 @@ import re
 app = Flask(__name__)
 
 # --- 【最終同步版】 ---
-# 為了和 vercel.json 完美配合，我們也在此處保留一個明確的 CORS 設定
-# 這可以確保萬無一失
+# 搭配最簡潔的 vercel.json，我們完全依靠這個 CORS 套件來處理安全檢查
 CORS(app, origins=["https://chou-bigtree.github.io"])
 
 @app.route('/api/convert', methods=['POST'])
